@@ -3,7 +3,7 @@
 ## Current Status
 
 - **Phase:** 3 — Diffusion in Depth.
-- **Week:** 17 ✅ — Completed on 2026-11-27 with Juan’s approval of the baseline results and Week 18 handoff.
+- **Week 18 is in progress.** Day 1 finished on 2026-11-30 with the EMA hand calculation and a prediction for the paired samples. Juan’s Day 2 implementation passed both scalar checks and the two-epoch raw baseline replay. On Day 3, the control config matched the Week 17 settings with EMA enabled at 0.99. Command-line config loading and paired grids are next. [Implementation review](proofs/w18_ema_worked_example.md#checking-the-implementation) · [Week 18 study plan](notes/w18_study_plan.md)
 - **Started:** 2025-01-14
 - **Phase 1 Completed:** 2026-07-24
 - **Phase 2 Completed:** 2026-11-22
@@ -14,7 +14,7 @@
 - **Week 13 Completed:** 2026-10-14
 - **Week 14 Completed:** 2026-10-27
 - **Week 15 Completed:** 2026-11-05
-- **Next study step:** Week 18 adds exponential moving average (EMA) and a longer MNIST run. Follow the mean noise MSE and compare the same fixed-seed tiles for recognizable digit strokes. [Week 18 handoff](mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md#what-to-compare-in-a-longer-run)
+- **Week 17 closed on 2026-11-27** with Juan’s approval of the baseline results and Week 18 handoff. [Baseline and handoff](mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md#what-to-compare-in-a-longer-run)
 - **Week 14 closeout:** [Day 7 completion decision](notes/w14_study_plan.md#day-7-completion-decision); all four problems, study report, and final review complete; reference use and guided corrections recorded; blog editing continues separately
 
 ---

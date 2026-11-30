@@ -1,3 +1,4 @@
+import copy
 import gzip
 import hashlib
 import struct
@@ -38,6 +39,7 @@ class TrainConfig:
     beta_end: float = 0.02
     n_samples: int = 16
     image_shape: tuple[int, int, int] = (1, 28, 28)
+    ema_decay: float | None = None
 
 
 def load_mnist_images(cache_dir: Path = CACHE) -> np.ndarray:
@@ -81,6 +83,14 @@ def make_train_loader(
     )
 
 
+@torch.no_grad()
+def ema_update(decay: float, ema_model: nn.Module, raw_model: nn.Module) -> None:
+    for ema_weight, raw_weight in zip(
+        ema_model.parameters(), raw_model.parameters(), strict=True
+    ):
+        ema_weight.copy_(decay * ema_weight + (1 - decay) * raw_weight)
+
+
 def train_step(
     model: nn.Module,
     optimizer: torch.optim.Optimizer,
@@ -108,6 +118,7 @@ def training_loop(
     image_shape: tuple[int, int, int],
     n_samples: int,
     sample_seed: int,
+    ema_decay: float | None = None,
 ) -> dict[str, list]:
     """Return the loss curve and the training time."""
     batch_losses = []
@@ -115,6 +126,7 @@ def training_loop(
     sample_times = []
     grids = []
     epoch_losses = []
+    ema_model = copy.deepcopy(model) if ema_decay is not None else None
     for epoch in range(epochs):
         # Training loop
         model.train()
@@ -125,6 +137,8 @@ def training_loop(
                 clean=clean_batch, alpha_bar=alpha_bar, generator=train_generator
             )
             step_loss = train_step(model, optimizer, x_t, t, noise)
+            if ema_model is not None and ema_decay is not None:
+                ema_update(decay=ema_decay, ema_model=ema_model, raw_model=model)
             batch_losses.append(step_loss)
 
         epoch_mean = sum(batch_losses[-len(train_loader) :]) / len(train_loader)
@@ -136,11 +150,12 @@ def training_loop(
         )
 
         # Sampling
-        model.eval()
+        sample_model = ema_model if ema_model is not None else model
+        sample_model.eval()
         start_sample_time = time.perf_counter()
         sample_generator = torch.Generator().manual_seed(sample_seed)
         sample = sample_loop(
-            model=model,
+            model=sample_model,
             n_samples=n_samples,
             image_shape=image_shape,
             alpha_bar=alpha_bar,
@@ -193,6 +208,7 @@ if __name__ == "__main__":
         image_shape=cfg.image_shape,
         n_samples=cfg.n_samples,
         sample_seed=cfg.seed,
+        ema_decay=cfg.ema_decay,
     )
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

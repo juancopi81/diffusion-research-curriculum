@@ -164,10 +164,10 @@ Completed:
   approved the run record and Week 18 handoff on 2026-11-27.
   [Concept note](./notes/w17_ddpm_posterior_and_objective.md) · [Baseline results](./mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md)
 
-Up next:
+**In progress**
 
-- **Week 18:** add EMA and extend the MNIST run. Compare fixed-seed samples
-  across epochs alongside the mean noise MSE. [Week 18 handoff](./mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md#what-to-compare-in-a-longer-run)
+- **Week 18** adds EMA and extends the MNIST run. Compare fixed-seed samples
+  across epochs and between raw and averaged weights at the same epoch. [Week 18 study plan](./notes/w18_study_plan.md)
 
 See [PROGRESS.md](./PROGRESS.md) for completion dates and artifact links.
 
@@ -706,10 +706,10 @@ pass without using this option.
 
 ### Weeks 17–18 — DDPM from scratch (clean baseline)
 
-Follow the [Week 17 daily plan](./notes/w17_study_plan.md) for November
-23–29, 2026. Week 17 connects the paper to the notebook and checks a short
-run from a fresh process. Week 18 adds EMA and finishes the run records
-and baseline.
+Week 17 connected the paper to the notebook and reproduced a two-epoch run
+from a fresh process. Week 18 (November 30–December 6, 2026) adds EMA,
+compares fixed-seed grids over 30 epochs, and saves a reusable checkpoint.
+[Week 17 daily plan](./notes/w17_study_plan.md) · [Week 18 daily plan](./notes/w18_study_plan.md)
 
 - S1:
   - Read **[DDPM]** (focus on algorithm + objective)

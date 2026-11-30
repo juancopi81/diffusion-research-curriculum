@@ -24,7 +24,7 @@ It is divided into five phases:
 
 - **Completed:** Phases 1–2 and the first week of Phase 3. Week 17 closed on 2026-11-27.
 - **Latest work:** The extracted DDPM reproduced the Week 16 two-epoch MNIST losses. A fresh run matched all 158 batch losses and both sample tensors exactly. [Run record and grids](./mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md)
-- **Next:** Add EMA and use a longer run to compare the loss trend and fixed-seed digit shapes. [Week 18 handoff](./mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md#what-to-compare-in-a-longer-run)
+- **Week 18 is underway.** The EMA update passed its two-step weight check, and the two-epoch MNIST control config has been verified against the Week 17 run. [Week 18 study plan](./notes/w18_study_plan.md)
 
 See **[PROGRESS.md](./PROGRESS.md)** for detailed task tracking.
 
