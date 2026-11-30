@@ -19,7 +19,9 @@ not yet belong in the core curriculum.
 | Radar | Jia et al., [*LLaCO: Continuous Diffusion for Large Language Models with Competition-Aware Semantic Scheduling*](https://arxiv.org/abs/2610.32604v1) | Connects embedding geometry, token identity loss, and noise scheduling; a direct diffusion-language-model companion. | After the Weeks 23–24 schedule ablations, with a short primer on normalized token embeddings and continuous text diffusion. |
 | Radar | Hoover et al., [*Classical Energies Learn to Reason 1,000x Faster than Looped Models*](https://arxiv.org/abs/2611.17309v1) | Energy-based inference, local constraint learning, and a useful warning about what reasoning benchmarks establish. | After the Weeks 33–34 score-SDE work, with a short primer on Hopfield networks and pairwise energy models. |
 | Radar | Patel, [*Tessera-small*](https://huggingface.co/thejagstudio/tessera-small) (model and demo) | Makes discrete diffusion visible through confidence-guided unmasking of palette tokens on a 16×16 sprite. | After the Weeks 19–20 DDPM/DDIM comparison, trace one sprite through its sampling rounds. |
+| Radar | de Freitas, [*A tutorial on how to learn to transform noise to anything*](https://love4all.ai/blog/a-tutorial-on-how-to-learn-to-transform-noise-to-anything/), with Prabhudesai et al., [*Diffusion Beats Autoregressive in Data-Constrained Settings*](https://arxiv.org/abs/2507.15857v7) | Introduces continuous and discrete text diffusion and compares how masked diffusion and autoregression learn from repeated data. | After the Weeks 19–20 DDPM/DDIM comparison, read Section 11 and Appendix C alongside Tessera-small. |
 | Radar | Chng et al., [*Looped Diffusion Transformer*](https://arxiv.org/abs/2609.40305v1) | Tests whether compute is better spent repeating shared blocks inside the denoiser or taking more sampling steps. | Revisit alongside the Weeks 25–26 DiT reading once the MNIST baseline is reproducible. |
+| Radar | Xu et al., [*Lossless Latent Diffusion Models*](https://arxiv.org/abs/2611.25454v1) | Preserves the details a VAE loses and tests how scaling those details affects diffusion. | After the Weeks 25–26 lecture on latent spaces, read Sections 3.1–3.2 and Tables 3–4. |
 | Radar | Zhou et al., [*Transfusion: Predict the Next Token and Diffuse Images with One Multi-Modal Model*](https://arxiv.org/abs/2408.11039) | Shows how next-token text prediction and image diffusion can share a transformer; connects the curriculum to multimodal systems. | After the Weeks 25–26 architecture bridge, if a question about combining objectives warrants optional follow-up. |
 | Radar | Chefer et al., [*Self-Supervised Flow Matching for Scalable Multi-Modal Synthesis*](https://bfl.ai/techblog/self-flow/index.html) (Self-Flow) | Connects representation learning with flow-based generation across images, video, and audio. | After the Weeks 39–40 bridge report, if representation learning is relevant to the later project choice. |
 | Radar | Black et al., [*π₀: A Vision-Language-Action Flow Model for General Robot Control*](https://arxiv.org/abs/2410.24164) | Connects a pretrained vision-language model to flow-based action generation; helps distinguish a policy from a predictive world model. | After the Weeks 39–40 bridge report, if action generation or robotics remains an interest. |
@@ -273,3 +275,41 @@ usable noise estimates at both depths, compare ordinary final-pass sampling
 with amplifying the final-minus-early difference on the same checkpoint and
 seeds. Check both stroke continuity and whether the samples still cover a
 variety of digits. [*Distill to Loop*, Table 4 and Appendix C.1](https://arxiv.org/html/2611.31977v1)
+
+### Text diffusion tutorial and data reuse
+
+De Freitas covers continuous methods on the simplex and in token embeddings,
+plus uniform token replacement and masked diffusion. Section 11 gives a text
+analogue of the unmasking loop in Tessera-small, and Section 9 gives background
+for LLaCO's embedding-based diffusion.
+[De Freitas, Sections 8–11](https://love4all.ai/files/a-tutorial-on-how-to-learn-to-transform-noise-to-anything.pdf) ·
+[Tessera-small](#tessera-small) · [LLaCO](#llaco)
+
+Prabhudesai et al. hold the number of unique C4 training tokens fixed.
+Autoregression leads at lower training compute, and masked diffusion overtakes
+it at higher compute using repeated passes over the same data. In de Freitas's
+laptop experiment, masked diffusion improved for more epochs. Early-stopped
+autoregressive models still had a small lead in reported validation loss, and
+downstream scores were mixed. The tutorial compares exact autoregressive
+negative log-likelihood with an estimated upper bound for masked diffusion
+and uses one seed per configuration.
+[Prabhudesai et al., Figure 1 and Section 3.1](https://arxiv.org/html/2507.15857v7#S3.SS1) ·
+[De Freitas, Appendix C](https://love4all.ai/files/a-tutorial-on-how-to-learn-to-transform-noise-to-anything.pdf#page=57)
+
+### Lossless Latent Diffusion Models
+
+Xu et al. keep a VAE's latent $z$ alongside its scaled reconstruction residual
+$\gamma(x-g(z))$. At decoding, they undo the scaling and add back the residual
+to recover the input pixels. This gives us a follow-up to the Week 11 MNIST VAE,
+where the two-dimensional latent lost distinctive digit details.
+[Week 11 latent diffusion note](../notes/w11_why_latent_diffusion.md) ·
+[Xu et al., Sections 3.1–3.2](https://arxiv.org/html/2611.25454v1#S3.SS1) ·
+[Xu's announcement](https://x.com/xutongda/status/2126306687657402397)
+
+Under a shared Gaussian noise schedule, shrinking the residual lowers its
+signal-to-noise ratio. In the authors' ImageNet-256 ablation with SiT-XL,
+scaling the FLUX2-VAE residual lowered unguided generation FID from 52.31 to
+11.66. Both representations recover the original pixels exactly. The lossy
+FLUX2-VAE baseline with zero-padded latents scored 11.71. The best scale
+varies with the base autoencoder.
+[Xu et al., Tables 3–4 and Section 4.3](https://arxiv.org/html/2611.25454v1#S4.SS3)
