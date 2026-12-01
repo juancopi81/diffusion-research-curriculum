@@ -22,7 +22,7 @@ The tutor described a newly connected stroke in a raw sample. Juan predicted wha
 
 ## Day 2 — Locating the weight update
 
-Juan initially identified `optimizer.zero_grad()` as the line where Adam changes the denoiser’s weights. He proposed taking a copy before optimization and combining it with the new weights in the training loop after `train_step` returns. He correctly located a place where the caller has the updated model. [Call in the batch loop](../mini_projects/nano_diffusion/train.py#L135-L142)
+Juan initially identified `optimizer.zero_grad()` as the line where Adam changes the denoiser’s weights. He proposed taking a copy before optimization and combining it with the new weights in the training loop after `train_step` returns. He correctly located a place where the caller has the updated model. [Call in the batch loop](../mini_projects/nano_diffusion/train.py#L169-L173)
 
 The tutor traced the three calls with him. Clearing gradients prepares for backpropagation, and Adam applies the resulting gradients at `optimizer.step()`. The tutor also clarified the lifetime of the copy. Making it once lets the second update carry forward Juan’s circled 1. Taking a fresh raw copy before the second step would carry forward 2 and give $(2+4)/2=3$. [EMA in the training loop](../notes/w18_ema_weights.md#where-the-update-belongs-in-training)
 
@@ -30,6 +30,6 @@ After that review, Juan proposed `ema_model = copy.deepcopy(model)` before the e
 
 ### Checking the implementation
 
-Juan implemented the one-time copy and the post-Adam update. The tutor ran Juan’s `ema_update` on the raw sequence $0,2,4$. The stored EMA values were $1,2.5$ at decay $0.5$ and $2,4$ at decay $0$. The raw parameter retained its assigned value after each call. [EMA update](../mini_projects/nano_diffusion/train.py#L86-L91)
+Juan implemented the one-time copy and the post-Adam update. The tutor ran Juan’s `ema_update` on the raw sequence $0,2,4$. The stored EMA values were $1,2.5$ at decay $0.5$ and $2,4$ at decay $0$. The raw parameter retained its assigned value after each call. [EMA update](../mini_projects/nano_diffusion/train.py#L89-L94)
 
 The tutor also ran the two-epoch MNIST loop with six CPU threads. Both the disabled run and the decay-$0.99$ run reproduced all 158 archived training losses. Their final raw parameters matched exactly. The disabled run reproduced both archived sample tensors. The enabled run performed 158 EMA updates and returned one EMA grid per epoch. Day 3 will keep the raw grid alongside the EMA grid and reset the sampling generator to the same seed before each. [Week 17 reference](../mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md#results)

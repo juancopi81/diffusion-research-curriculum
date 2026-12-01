@@ -1,12 +1,15 @@
+import argparse
 import copy
 import gzip
 import hashlib
+import json
 import struct
 import time
 import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
@@ -91,6 +94,30 @@ def ema_update(decay: float, ema_model: nn.Module, raw_model: nn.Module) -> None
         ema_weight.copy_(decay * ema_weight + (1 - decay) * raw_weight)
 
 
+def sample_grid(
+    model: nn.Module,
+    n_samples: int,
+    sample_seed: int,
+    image_shape: tuple[int, int, int],
+    alpha_bar: torch.Tensor,
+    betas: torch.Tensor,
+) -> torch.Tensor:
+    """Return a grid of sampled images."""
+    model.eval()
+    sample_generator = torch.Generator().manual_seed(sample_seed)
+    sample = sample_loop(
+        model=model,
+        n_samples=n_samples,
+        image_shape=image_shape,
+        alpha_bar=alpha_bar,
+        betas=betas,
+        dtype=betas.dtype,
+        device=betas.device,
+        generator=sample_generator,
+    )
+    return sample
+
+
 def train_step(
     model: nn.Module,
     optimizer: torch.optim.Optimizer,
@@ -119,13 +146,16 @@ def training_loop(
     n_samples: int,
     sample_seed: int,
     ema_decay: float | None = None,
-) -> dict[str, list]:
+) -> dict[str, Any]:
     """Return the loss curve and the training time."""
     batch_losses = []
     training_times = []
-    sample_times = []
-    grids = []
+    raw_sample_times = []
+    ema_sample_times = []
+    raw_sample_grids = []
+    ema_sample_grids = []
     epoch_losses = []
+    update_count = 0  # number of updates performed
     ema_model = copy.deepcopy(model) if ema_decay is not None else None
     for epoch in range(epochs):
         # Training loop
@@ -137,6 +167,7 @@ def training_loop(
                 clean=clean_batch, alpha_bar=alpha_bar, generator=train_generator
             )
             step_loss = train_step(model, optimizer, x_t, t, noise)
+            update_count += 1
             if ema_model is not None and ema_decay is not None:
                 ema_update(decay=ema_decay, ema_model=ema_model, raw_model=model)
             batch_losses.append(step_loss)
@@ -150,38 +181,71 @@ def training_loop(
         )
 
         # Sampling
-        sample_model = ema_model if ema_model is not None else model
-        sample_model.eval()
         start_sample_time = time.perf_counter()
-        sample_generator = torch.Generator().manual_seed(sample_seed)
-        sample = sample_loop(
-            model=sample_model,
+        raw_sample_grid = sample_grid(
+            model=model,
             n_samples=n_samples,
+            sample_seed=sample_seed,
             image_shape=image_shape,
             alpha_bar=alpha_bar,
             betas=betas,
-            dtype=betas.dtype,
-            device=betas.device,
-            generator=sample_generator,
         )
         end_sample_time = time.perf_counter()
-        sample_time = end_sample_time - start_sample_time
-        sample_times.append(sample_time)
-        print(f"Sample time for epoch {epoch + 1}: {sample_time:.2f}s")
-        grids.append(sample)
+        raw_sample_time = end_sample_time - start_sample_time
+        raw_sample_times.append(raw_sample_time)
+        print(f"Raw sample time for epoch {epoch + 1}: {raw_sample_time:.2f}s")
+        raw_sample_grids.append(raw_sample_grid)
+
+        # If ema model is not None, sample from it
+        if ema_model is not None:
+            start_ema_sample_time = time.perf_counter()
+            ema_sample_grid = sample_grid(
+                model=ema_model,
+                n_samples=n_samples,
+                sample_seed=sample_seed,
+                image_shape=image_shape,
+                alpha_bar=alpha_bar,
+                betas=betas,
+            )
+            end_ema_sample_time = time.perf_counter()
+            ema_sample_time = end_ema_sample_time - start_ema_sample_time
+            ema_sample_times.append(ema_sample_time)
+            print(f"Ema sample time for epoch {epoch + 1}: {ema_sample_time:.2f}s")
+            ema_sample_grids.append(ema_sample_grid)
 
     return {
         "batch_losses": batch_losses,  # per-batch loss
         "epoch_losses": epoch_losses,  # mean loss per epoch
-        "grids": grids,  # one (grid_count, 1, 28, 28) tensor per epoch
         "train_times": training_times,  # seconds spent training each epoch
-        "sample_times": sample_times,  # seconds spent sampling each epoch
+        "raw_sample_grids": raw_sample_grids,  # one (grid_count, 1, 28, 28) tensor per epoch
+        "ema_sample_grids": ema_sample_grids,  # one (grid_count, 1, 28, 28) tensor per epoch
+        "raw_sample_times": raw_sample_times,  # seconds spent sampling each epoch
+        "ema_sample_times": ema_sample_times,  # seconds spent sampling (ema model) each epoch
+        "model_state_dict": model.state_dict(),
+        "ema_model_state_dict": ema_model.state_dict()
+        if ema_model is not None
+        else None,
+        "final_epoch": len(epoch_losses),
+        "update_count": update_count,
     }
 
 
-if __name__ == "__main__":
+def main() -> None:
+    # Parse line arguments
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path)
+    args = parser.parse_args()
+
+    # Use config json if available
+    if args.config is not None:
+        config_data = json.loads(args.config.read_text())
+        if "image_shape" in config_data:
+            config_data["image_shape"] = tuple(config_data["image_shape"])
+        cfg = TrainConfig(**config_data)
+    else:
+        cfg = TrainConfig()
+
     # Get train configuration
-    cfg = TrainConfig()
     torch.manual_seed(cfg.seed)
     train_generator = torch.Generator().manual_seed(cfg.seed)
     # Model with 1000 timesteps and 16 channels as in week 16
@@ -213,6 +277,11 @@ if __name__ == "__main__":
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    artifact_path = OUT_DIR / f"baseline_{timestamp}_{cfg.epochs}.pt"
+    run_name = args.config.stem if args.config is not None else "baseline"
+    artifact_path = OUT_DIR / f"{run_name}_{timestamp}_{cfg.epochs}ep.pt"
     torch.save({"config": asdict(cfg), **results}, artifact_path)
     print(f"Saved run artifacts to {artifact_path}")
+
+
+if __name__ == "__main__":
+    main()

@@ -12,7 +12,7 @@ With $d=0.5$, the average moves halfway from its previous value toward the new r
 
 ## Where the update belongs in training
 
-In the training step, `optimizer.zero_grad()` clears stored gradients, `loss.backward()` computes the gradients for this batch, and `optimizer.step()` applies Adam’s update to the raw weights. When `train_step` returns, the caller’s `model` already holds $w_k$. [Training step](../mini_projects/nano_diffusion/train.py#L102-L107)
+In the training step, `optimizer.zero_grad()` clears stored gradients, `loss.backward()` computes the gradients for this batch, and `optimizer.step()` applies Adam’s update to the raw weights. When `train_step` returns, the caller’s `model` already holds $w_k$. [Training step](../mini_projects/nano_diffusion/train.py#L129-L134)
 
 Initialize an independent EMA copy once, before the first epoch. After each training step, combine the previous EMA value $m_{k-1}$ in that copy with the updated raw value $w_k$. In the scalar example, the second update combines the stored average of 1 with the new raw value of 4. [Worked loop trace](../proofs/w18_ema_worked_example.md#day-2--locating-the-weight-update)
 

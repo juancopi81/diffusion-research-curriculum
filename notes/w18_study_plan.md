@@ -1,6 +1,6 @@
 # Week 18 — Does averaging the denoiser’s weights change the digits?
 
-**November 30–December 6, 2026 · Day 3 in progress.** Week 17 closed on November 27. You reproduced the two-epoch MNIST run and saw more white at epoch 2, while whole digits were still hard to recognize. Week 18 follows your question about whether those strokes join up with longer training. You’ll also test what happens when the sampler uses an exponential moving average (EMA) of the model weights. [Week 17 closeout](w17_study_plan.md#completion-checks) · [Your reading of the grids](../proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids)
+**November 30–December 6, 2026 · Day 4 run verified.** Week 17 closed on November 27. You reproduced the two-epoch MNIST run and saw more white at epoch 2, while whole digits were still hard to recognize. Week 18 follows your question about whether those strokes join up with longer training. You’ll also test what happens when the sampler uses an exponential moving average (EMA) of the model weights. [Week 17 closeout](w17_study_plan.md#completion-checks) · [Your reading of the grids](../proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids)
 
 ## How we’ll work
 
@@ -35,17 +35,35 @@ Juan placed the EMA update after `train_step` returns and implemented it after r
 
 Put the schedule, model size, seed, epoch count, and EMA decay in a small config file the training command can read. As in Week 17, use seed 16 for initialization, data selection, shuffling, and corruption. Use 5,000 images in batches of 64, the 16-channel denoiser, Adam at 0.001, and the 1,000-step linear schedule. [Week 17 settings and command](../mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md)
 
-Juan created and checked the two-epoch control config. The tutor compared all 12 fields with `TrainConfig()` and checked the original 11 against the config saved with the Week 17 run. JSON decodes `image_shape` as a list. Converting it to the expected tuple makes all 11 baseline fields match in value and type. The control changes `ema_decay` from `None` to `0.99`. Next, wire the file into the training entry point with an optional `--config PATH` and use `TrainConfig()` when called without arguments. [Control config](../mini_projects/nano_diffusion/configs/mnist_ema_control.json)
+Juan created and checked the two-epoch control config. The tutor compared all 12 fields with `TrainConfig()` and checked the original 11 against the config saved with the Week 17 run. Juan then added an optional `--config PATH` argument and converted the JSON image dimensions to a tuple. Juan and the tutor each ran the command both ways. The printed settings differed only in `ema_decay`, from `None` to `0.99`, and both showed `image_shape=(1, 28, 28)`. [Control config](../mini_projects/nano_diffusion/configs/mnist_ema_control.json)
+
+Juan reconnected the selected config to training and saving. At review, the script stopped at the package-qualified imports for `diffusion` and `model` when launched from either the repository root or the mini-project. Using sibling imports for both in a temporary copy let both launch commands reach `--help`. Decay `1.5` still reached model construction, so a supplied numeric decay needs the $[0,1]$ check. [Training entry point](../mini_projects/nano_diffusion/train.py)
+
+With the repository root on the process import path, the tutor ran the default and EMA controls on six CPU threads and reloaded the saved artifacts. They recorded `ema_decay=None` and `0.99`, respectively. Both reproduced all 158 archived batch losses. The default run reproduced both raw sample tensors exactly. Each run saved one grid per epoch. The local files in `scratch/nano_diffusion/` are `baseline_2026-11-30_19-22-42_2.pt` (raw) and `baseline_2026-11-30_19-22-53_2.pt` (EMA).
 
 Generate 16 samples from each set of weights. Reset a dedicated sampling generator to seed 16 **before each grid** so both the starting noise and every reverse-step draw match across the pair. Keep the same tile order and display every grid on the grayscale range $[-1,1]$. [Sampling loop](../mini_projects/nano_diffusion/sample.py)
 
 On the recorded six-thread CPU setup, compare the 158 raw batch losses and both raw sample tensors with the saved Week 17 run. The quick check is **0.4860, then 0.2044** for the two epoch means. If the raw outputs diverge, pause here and trace the first difference before interpreting an EMA grid. [Reference results](../mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md#results)
 
+**Control verified December 1.** Juan fixed the imports and made each call to `sample_grid` start its own generator at seed 16. The tutor ran `uv run python train.py --config configs/mnist_ema_control.json` from the mini-project on six CPU threads. All 158 losses and both raw grids matched Week 17 exactly. Both EMA grids matched the earlier EMA-only run exactly. Each of the four grids held 16 finite images. The local artifact is `scratch/nano_diffusion/mnist_ema_control_2026-12-01_11-55-00_2ep.pt`, with a paired PNG preview beside it.
+
+**Checkpoint reload verified December 1.** Juan saved both final weight sets and timed each sampler separately. His checkpoint `scratch/nano_diffusion/mnist_ema_control_2026-12-01_12-23-43_2ep.pt` records epoch 2 and 158 Adam updates. In a fresh process on six CPU threads, the tutor loaded each weight set into its own denoiser, rebuilt the schedule from the saved config, and restarted sampling at seed 16 for each grid. All 16 final images matched exactly for each model. Raw sampling took 1.93 s and 2.16 s in epochs 1 and 2. EMA sampling took 1.78 s and 1.81 s. A second training run reproduced every batch loss, both final weight sets, and all four grids.
+
 ### Thursday, December 3 — Run to 30 epochs and save the weights · 60 min
 
 Start from the same initialization and extend training to **30 epochs** (2,370 updates), the length you used in Week 16. Log each epoch’s training time and mean batch noise MSE. There is one training-loss curve because Adam trains one model. Save paired raw/EMA grids at epochs **1, 2, 10, 20, and 30**, timing each sampler run separately.
 
+The [30-epoch config](../mini_projects/nano_diffusion/configs/mnist_ema_30ep.json) changes only `epochs` from the two-epoch control. From `mini_projects/nano_diffusion/`, run
+
+```sh
+OMP_NUM_THREADS=6 uv run python train.py --config configs/mnist_ema_30ep.json
+```
+
 The Week 17 artifact already holds losses and generated tensors. To make this run reusable for sampling, also save the final raw and EMA weights, resolved config, epoch, and update count under `scratch/nano_diffusion/`. Reload both sets in a fresh process and reproduce the final fixed-seed sample tensors. That checkpoint is what Weeks 19–20 can use to compare DDPM and DDIM. [Weeks 17–20 curriculum](../CURRICULUM.md#weeks-1718--ddpm-from-scratch-clean-baseline)
+
+**Run verified December 1.** Juan’s checkpoint `scratch/nano_diffusion/mnist_ema_30ep_2026-12-01_13-18-54_30ep.pt` contains 2,370 Adam updates and 30 pairs of 16-image sample grids. The first 158 batch losses and both grid pairs from epochs 1 and 2 matched his two-epoch control exactly. In a fresh PyTorch 2.13.0 process on six CPU threads, the tutor reloaded each set of final weights, rebuilt the saved schedule, and sampled at seed 16. Each regenerated epoch-30 grid matched its saved tensor in all 12,544 pixel values.
+
+Mean training noise MSE fell from 0.4860 at epoch 1 to 0.0543 at epoch 30. Across all 30 epochs, training took 59.9 s, raw sampling took 54.6 s, and EMA sampling took 54.4 s. The figure shows the same 16 positions and grayscale range at each selected epoch. [Paired grids and training loss](../mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/paired_grids_and_loss.png)
 
 ### Friday, December 4 — Read the loss curve and paired grids · 55 min
 
