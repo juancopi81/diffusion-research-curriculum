@@ -1,6 +1,6 @@
 # Week 18 — Does averaging the denoiser’s weights change the digits?
 
-**November 30–December 6, 2026 · Day 4 run verified.** Week 17 closed on November 27. You reproduced the two-epoch MNIST run and saw more white at epoch 2, while whole digits were still hard to recognize. Week 18 follows your question about whether those strokes join up with longer training. You’ll also test what happens when the sampler uses an exponential moving average (EMA) of the model weights. [Week 17 closeout](w17_study_plan.md#completion-checks) · [Your reading of the grids](../proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids)
+**November 30–December 6, 2026 · Day 5 complete.** Week 17 closed on November 27. You reproduced the two-epoch MNIST run and saw more white at epoch 2, while whole digits were still hard to recognize. Week 18 follows your question about whether those strokes join up with longer training. You’ll also test what happens when the sampler uses an exponential moving average (EMA) of the model weights. [Week 17 closeout](w17_study_plan.md#completion-checks) · [Your reading of the grids](../proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids)
 
 ## How we’ll work
 
@@ -70,6 +70,10 @@ Mean training noise MSE fell from 0.4860 at epoch 1 to 0.0543 at epoch 30. Acros
 Choose two tile positions before opening the later grids. Follow them across the raw epochs, then compare raw and EMA at the same epochs. Look for where a stroke connects, a loop closes, or a shape stays ambiguous. Scan all 16 tiles to see how representative your two examples are. Plot the loss curve alongside the grids. Week 16 reached a mean training noise MSE of **0.0543** at epoch 30 while many shapes were still fragmented. [Week 16 loss and grids](w16_hf_ddpm_training.md#saved-mnist-run)
 
 Write one finding about training duration and one about weight averaging. Support each with an epoch and a grid position. A mixed or visually inconclusive result is a valid finding for this seed. These grids will also give you a reference when you test your wider-receptive-field idea in a later experiment. [Your architecture question](w16_hf_ddpm_training.md#what-i-would-test-next)
+
+On December 4, Juan compared row 3, column 2. He saw the raw tile develop white patterns on a dark field and still found the digit ambiguous. At both matched epochs, he saw more dark area with EMA. After a prompt to trace the lower shape at epoch 30, he identified a white bridge in raw and a dark gap in EMA, the pattern he had predicted on Day 1. [Juan’s observation and the matched tiles](../proofs/w18_ema_worked_example.md#day-5--reading-row-3-column-2)
+
+Juan next chose row 1, column 3 from the epoch-30 grid. He saw several bright marks in raw and only faint specks in the nearly black EMA tile. Scanning all 16 EMA tiles, he judged this example unusual because the others still had white areas of different sizes. It was the only position with zero pixels above mid-gray. [Second tile and close-up](../proofs/w18_ema_worked_example.md#day-5--reading-row-1-column-3) · [Full-grid check](../proofs/w18_ema_worked_example.md#scanning-all-16-ema-tiles)
 
 ### Saturday, December 5 — Explain the result and close the baseline · 40 min
 
