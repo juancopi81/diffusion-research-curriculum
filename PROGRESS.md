@@ -3,6 +3,7 @@
 ## Current Status
 
 - **Phase:** 3 — Diffusion in Depth.
+- 🔄 **Week 19 started on 2026-12-15.** Day 1 covered why DDIM can reuse the DDPM denoiser. Next comes a handwritten jump from time 3 to time 1. [Week 19 study plan](notes/w19_study_plan.md)
 - **Week 18 closed on 2026-12-15.** Both checkpoint reloads passed. Juan approved the [concept note](notes/w18_ema_weights.md) and [30-epoch run record](mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md) on December 14 and finished the [DDPM discussion](proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm) on December 15. [Week 18 study plan](notes/w18_study_plan.md)
 - **Started:** 2025-01-14
 - **Phase 1 Completed:** 2026-07-24
@@ -266,6 +267,14 @@ study conversation and handwritten derivation.
 | Day 4 — Train for 30 epochs | ✅ | On 2026-12-01, Juan’s run reproduced the control through epoch 2. After 2,370 updates, both final grids reproduced exactly from saved weights. [Run record and timings](mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md) |
 | Day 5 — Compare samples | ✅ | On 2026-12-04, Juan identified a gap at row 3, column 2 and checked all 16 EMA tiles before concluding that the nearly black tile at row 1, column 3 was unusual. [First tile](proofs/w18_ema_worked_example.md#day-5--reading-row-3-column-2) · [Second tile](proofs/w18_ema_worked_example.md#day-5--reading-row-1-column-3) · [Full-grid check](proofs/w18_ema_worked_example.md#scanning-all-16-ema-tiles) |
 | Day 6 — Explain the result | ✅ | On 2026-12-14, Juan recalled how a moving average carries earlier information forward and initially named gradients as its input. After reviewing Adam’s first moment, he correctly identified the denoiser’s weights and linked the lag in their average to the gap in the epoch-30 sample. He read and approved the concept note and run record. [Worked discussion](proofs/w18_ema_worked_example.md#day-6--what-did-the-loop-average) · [Concept note](notes/w18_ema_weights.md) · [Tested commands](mini_projects/nano_diffusion/README.md) |
+
+---
+
+### Week 19 — DDIM sampling 🔄
+
+| Session | Status | Study record |
+| --- | --- | --- |
+| Day 1 — Skipping steps | ✅ | Juan spotted the timestep mismatch, explained why training at time 3 needs no intermediate sample, and used the shuffled columns to distinguish marginals from the joint distribution. [Worked example](proofs/w19_ddim_worked_example.md) · [Concept note for review](notes/w19_ddim_sampling.md) |
 
 ---
 

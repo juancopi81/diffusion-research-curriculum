@@ -22,6 +22,7 @@ It is divided into five phases:
 
 ## 🚀 Current Progress
 
+- **Week 19 in progress** · [Can we skip 950 denoiser calls?](./notes/w19_study_plan.md) Day 1 covered [why DDIM can reuse the denoiser](./notes/w19_ddim_sampling.md).
 - **Week 18 closed on 2026-12-15.** The first two weeks of Phase 3 covered the [reproducible DDPM baseline](./mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md) and a [30-epoch MNIST run with EMA](./mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md).
 - The sampler used the same noise draws for raw and averaged weights. At epoch 30, one stroke joined in the raw sample while a gap remained in the EMA sample. Reloading the checkpoint reproduced both grids exactly. [Week 18 study plan](./notes/w18_study_plan.md)
 

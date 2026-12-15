@@ -723,6 +723,11 @@ compared fixed-seed grids over 30 epochs, and saved a reusable checkpoint.
 
 ### Weeks 19–20 — Sampling methods (DDPM sampler + DDIM)
 
+The [Week 19 daily plan](./notes/w19_study_plan.md) starts with a skipped
+step, checks the DDIM update against the existing DDPM sampler, and uses
+the Week 18 checkpoint for a small MNIST experiment. Week 20 expands the
+comparison in the notebook below.
+
 - S1: read **[DDIM]** (focus on sampling algorithm)
 - S3 Artifact:
   - implement DDIM sampler + `eta` control
