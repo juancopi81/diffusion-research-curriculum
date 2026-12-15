@@ -1,6 +1,6 @@
 # Week 18 — Does averaging the denoiser’s weights change the digits?
 
-**November 30–December 6, 2026 · Day 5 complete.** Week 17 closed on November 27. You reproduced the two-epoch MNIST run and saw more white at epoch 2, while whole digits were still hard to recognize. Week 18 follows your question about whether those strokes join up with longer training. You’ll also test what happens when the sampler uses an exponential moving average (EMA) of the model weights. [Week 17 closeout](w17_study_plan.md#completion-checks) · [Your reading of the grids](../proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids)
+**Planned for November 30–December 6, 2026 · Day 6 resumed December 14.** Week 17 closed on November 27. You reproduced the two-epoch MNIST run and saw more white at epoch 2, while whole digits were still hard to recognize. Week 18 follows your question about whether those strokes join up with longer training. You’ll also test what happens when the sampler uses an exponential moving average (EMA) of the model weights. [Week 17 closeout](w17_study_plan.md#completion-checks) · [Your reading of the grids](../proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids)
 
 ## How we’ll work
 
@@ -79,4 +79,10 @@ Juan next chose row 1, column 3 from the epoch-30 grid. He saw several bright ma
 
 With notes initially closed, explain what EMA averaged and use one paired tile to say what changed. We’ll turn that explanation into a short standalone concept note and link any worked attempt or useful correction. Finish the mini-project README with the exact commands to train and sample from saved weights. Put the config, device and thread count, loss curve, paired grids, timings, and your conclusion in a new run record beside the two-epoch reference. Close the week after you’ve read the note and record and verified the checkpoint reload. [Baseline experiment directory](../mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/)
 
-**Sunday, December 6** is free unless a specific comparison or reproducibility check needs the buffer.
+**Monday, December 14 — Day 6 resumed.** Juan recalled the moving-average mechanism and described Adam’s gradient average. The tutor traced which values the separate EMA copy reads after Adam updates the denoiser. The [reload command](../mini_projects/nano_diffusion/README.md#sample-from-saved-weights) reproduced the final raw and EMA grids exactly for both the two-epoch and 30-epoch checkpoints. [First answer and correction](../proofs/w18_ema_worked_example.md#day-6--what-did-the-loop-average)
+
+After that review, Juan identified the denoiser’s weights as the quantity being averaged. He used the gap at row 3, column 2 to explain how the averaged model might lag a recent change in the raw model. [Day 6 explanation](../proofs/w18_ema_worked_example.md#day-6--what-did-the-loop-average)
+
+On December 14, Juan read and approved the [concept note](w18_ema_weights.md) and the [30-epoch run record](../mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md). He asked to go through his remaining DDPM questions before closing Week 18.
+
+**Week 18 closed on December 15, 2026.** The [final discussion](../proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm) connected the toy score experiment to the DDPM reverse mean and explored what can go wrong with larger steps. A full reading of the paper remains optional.

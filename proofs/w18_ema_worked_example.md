@@ -71,3 +71,31 @@ Asked how typical that tile was, Juan looked across the epoch-30 EMA grid. He sa
 > I think this nearly black tile is evident only on (1, 3).
 
 The tutor checked all 16 saved samples on the same grayscale. Row 1, column 3 was the only tile with zero pixels brighter than mid-gray. Each of the other 15 reached white on the displayed scale. Among those tiles, the area above mid-gray ranged from 18 of 784 pixels at row 3, column 4 to 141 of 784 at row 1, column 4. [Epoch-30 grid in the full figure](../mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/paired_grids_and_loss.png)
+
+## Day 6 — What did the loop average?
+
+On December 14, Juan answered from memory when asked what the training loop averaged after each optimizer step.
+
+> We average the gradients, so when there a new gradient available, say at step 3, we took the gradients at previous steps and used our formular to combine the signal from previous gradients with the new one
+
+Juan recalled how the previous average carries earlier information into step 3. His description of averaging gradients fits Adam’s first moment, which he studied in [Week 13](../notes/w13_optimization.md#unify-the-indexing-and-keep-the-states-separate).
+
+The tutor traced the two operations in Juan’s code. Adam uses its gradient statistics to update the raw model. Then `ema_update` reads `raw_model.parameters()`. For each parameter at step 3, it combines 99% of the **EMA weight from step 2** with 1% of the **raw weight just produced by Adam**. The running average already carries the earlier weights. [Day 2 implementation](#checking-the-implementation) · [Weight averaging in the denoiser](../notes/w18_ema_weights.md#where-the-update-belongs-in-training)
+
+The tutor replayed the first three MNIST batches and matched the saved losses. After Adam’s third step, two identical copies of the step-2 EMA received the same new raw weights. One copy was updated while the gradients were still present. The other was updated after clearing them. All 2,929 EMA parameter values matched exactly. By then the gradients had already influenced the raw weights through Adam.
+
+After this explanation, Juan corrected his first answer. He identified “the actual weights” as the values the denoiser’s EMA averages.
+
+Asked to explain the [lower stroke at row 3, column 2](#day-5--reading-row-3-column-2), Juan connected the two weight sets to his [Day 1 prediction](#prediction-for-an-early-sample).
+
+> because the EMA version is using a weighted version of previous weight and the new weights, so this version is still catching up to the raw version
+
+The tutor clarified that “previous weight” here means the **previous EMA weight**, which already includes earlier updates. At epoch 30 the raw sample had a new bridge where the EMA sample still had a gap. “Catching up” describes a plausible reason for that difference. The run ended at epoch 30, so whether the two marks would eventually join in EMA remains open. [How much of the previous epoch carries forward](../notes/w18_ema_weights.md#from-weights-to-strokes)
+
+## Why step size matters in DDPM
+
+After reviewing the [Week 17 posterior](../notes/w17_ddpm_posterior_and_objective.md#day-2--deriving-the-clean-conditioned-posterior), Juan pointed out that the sampler lacks $x_0$. He connected this to the averaging in [his score experiment](https://juancopi81.github.io/posts/2026-12-03-you-wont-break-the-floor-part-1.html#eq-score-identity). He then asked whether the posterior still works for large steps and predicted that the Gaussian approximation would give poor samples.
+
+The tutor explained that $q(x_{t-1}\mid x_t,x_0)$ stays exactly Gaussian for $t>1$ with the coefficients for that step. During generation, averaging over possible clean images gives a mixture. The [Week 17 mean calculation](../notes/w17_ddpm_posterior_and_objective.md#day-3--averaging-over-possible-clean-images) still holds for that mixture.
+
+Imagine two equally plausible blobs. A large step could put their candidate previous states far apart. A single Gaussian with the correct mean would peak halfway between them, where the mixture might put very little probability. Larger steps can therefore hurt sample quality. The size of the effect depends on how much the candidate distributions overlap. [DDPM, Section 2](https://arxiv.org/pdf/2006.11239#page=2)

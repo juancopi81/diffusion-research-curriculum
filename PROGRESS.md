@@ -3,7 +3,7 @@
 ## Current Status
 
 - **Phase:** 3 — Diffusion in Depth.
-- **Week 18 is in progress.** Day 1 finished on 2026-11-30 with the EMA hand calculation and a prediction for the paired samples. Juan’s Day 2 implementation passed the scalar checks. The Day 3 paired control passed on 2026-12-01 through the normal CLI. All 158 losses and both raw grids matched Week 17, and the EMA grids matched the prior EMA-only run. Juan’s two-epoch checkpoint reproduced both final grids after a fresh-process reload and recorded separate sampler timings. On 2026-12-01, his 30-epoch run reproduced the control through epoch 2. After 2,370 updates, both epoch-30 grids also reproduced exactly from their saved weights. On 2026-12-04, Juan completed Day 5. He identified a gap at row 3, column 2 and checked all 16 EMA tiles before concluding that the nearly black tile at row 1, column 3 was unusual. [First tile](proofs/w18_ema_worked_example.md#day-5--reading-row-3-column-2) · [Second tile](proofs/w18_ema_worked_example.md#day-5--reading-row-1-column-3) · [Full-grid check](proofs/w18_ema_worked_example.md#scanning-all-16-ema-tiles) · [Implementation review](proofs/w18_ema_worked_example.md#checking-the-implementation) · [Week 18 study plan](notes/w18_study_plan.md)
+- **Week 18 closed on 2026-12-15.** Both checkpoint reloads passed. Juan approved the [concept note](notes/w18_ema_weights.md) and [30-epoch run record](mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md) on December 14 and finished the [DDPM discussion](proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm) on December 15. [Week 18 study plan](notes/w18_study_plan.md)
 - **Started:** 2025-01-14
 - **Phase 1 Completed:** 2026-07-24
 - **Phase 2 Completed:** 2026-11-22
@@ -254,6 +254,18 @@ study conversation and handwritten derivation.
 | Day 4 — Extract the DDPM components | ✅ | Forward noising, reverse sampling, the denoiser, and one Adam update checked against Week 16. [Worked record](proofs/w17_ddpm_worked_derivation.md#day-4--tracing-the-reverse-steps-inputs) |
 | Day 5 — Run and repeat the baseline | ✅ | Juan’s two-epoch run and a fresh-process repeat produced identical batch losses and sample tensors. Matching the notebook’s CPU thread setting also reproduced both saved figures exactly. [Run record](mini_projects/nano_diffusion/experiments/ddpm_baseline_mnist/README.md) |
 | Day 6 — Interpret the run and close the week | ✅ | Juan explained the two noise terms, interpreted the lower MSE and the still-ambiguous digits, and approved the baseline results and Week 18 handoff on 2026-11-27. [Day 6 discussion](proofs/w17_ddpm_worked_derivation.md#day-6--reading-the-sample-grids) |
+
+---
+
+### Week 18 — Averaging the denoiser’s weights ✅
+
+| Session | Status | Study record |
+| --- | --- | --- |
+| Days 1–2 — Trace and implement EMA | ✅ | Juan completed the hand calculation on 2026-11-30 and predicted a gap in the EMA sample. His implementation passed the scalar checks. [Implementation review](proofs/w18_ema_worked_example.md#checking-the-implementation) |
+| Day 3 — Two-epoch control | ✅ | On 2026-12-01, all 158 losses and both raw grids matched Week 17. The EMA grids matched the prior EMA-only run. Both final grids reproduced after a checkpoint reload. [Control config](mini_projects/nano_diffusion/configs/mnist_ema_control.json) |
+| Day 4 — Train for 30 epochs | ✅ | On 2026-12-01, Juan’s run reproduced the control through epoch 2. After 2,370 updates, both final grids reproduced exactly from saved weights. [Run record and timings](mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md) |
+| Day 5 — Compare samples | ✅ | On 2026-12-04, Juan identified a gap at row 3, column 2 and checked all 16 EMA tiles before concluding that the nearly black tile at row 1, column 3 was unusual. [First tile](proofs/w18_ema_worked_example.md#day-5--reading-row-3-column-2) · [Second tile](proofs/w18_ema_worked_example.md#day-5--reading-row-1-column-3) · [Full-grid check](proofs/w18_ema_worked_example.md#scanning-all-16-ema-tiles) |
+| Day 6 — Explain the result | ✅ | On 2026-12-14, Juan recalled how a moving average carries earlier information forward and initially named gradients as its input. After reviewing Adam’s first moment, he correctly identified the denoiser’s weights and linked the lag in their average to the gap in the epoch-30 sample. He read and approved the concept note and run record. [Worked discussion](proofs/w18_ema_worked_example.md#day-6--what-did-the-loop-average) · [Concept note](notes/w18_ema_weights.md) · [Tested commands](mini_projects/nano_diffusion/README.md) |
 
 ---
 
