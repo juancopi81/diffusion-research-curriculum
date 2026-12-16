@@ -3,7 +3,7 @@
 ## Current Status
 
 - **Phase:** 3 — Diffusion in Depth.
-- 🔄 **Week 19 started on 2026-12-15.** Day 1 covered why DDIM can reuse the DDPM denoiser. Next comes a handwritten jump from time 3 to time 1. [Week 19 study plan](notes/w19_study_plan.md)
+- 🔄 **Week 19 started on 2026-12-15.** Juan derived the [deterministic DDIM jump](proofs/w19_ddim_worked_example.md#the-general-jump). Day 3 explores how to add randomness and recover the adjacent DDPM update. [Week 19 study plan](notes/w19_study_plan.md)
 - **Week 18 closed on 2026-12-15.** Both checkpoint reloads passed. Juan approved the [concept note](notes/w18_ema_weights.md) and [30-epoch run record](mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md) on December 14 and finished the [DDPM discussion](proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm) on December 15. [Week 18 study plan](notes/w18_study_plan.md)
 - **Started:** 2025-01-14
 - **Phase 1 Completed:** 2026-07-24
@@ -275,6 +275,7 @@ study conversation and handwritten derivation.
 | Session | Status | Study record |
 | --- | --- | --- |
 | Day 1 — Skipping steps | ✅ | Juan spotted the timestep mismatch, explained why training at time 3 needs no intermediate sample, and used the shuffled columns to distinguish marginals from the joint distribution. [Worked example](proofs/w19_ddim_worked_example.md) · [Concept note for review](notes/w19_ddim_sampling.md) |
+| Day 2 — Deterministic jump | ✅ | On December 16, Juan derived the jump from time 3 to time 1, checked the time-zero endpoint, and generalized the rule. He explained why later calls can improve the clean estimate. [Handwritten derivations](proofs/w19_ddim_worked_example.md#day-2--building-a-pair-with-the-same-noise-draw) · [Concept note for review](notes/w19_ddim_sampling.md#day-2--a-deterministic-jump) |
 
 ---
 
