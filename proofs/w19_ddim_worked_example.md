@@ -88,3 +88,82 @@ Asked to generalize $3\to1$ and substitute the clean estimate, Juan wrote the tw
 In his typed answer Juan combined the two square roots. The factor outside the brackets is $\sqrt{\bar\alpha_s}$ and the denominator inside is $\sqrt{\bar\alpha_t}$, giving $\sqrt{\bar\alpha_s/\bar\alpha_t}$. This matches the [deterministic DDIM update](../notes/w19_ddim_sampling.md#day-2--a-deterministic-jump).
 
 The tutor checked both forms on all six possible jumps in the three-step schedule. With the known draw, each matched direct sampling at its destination. In particular, $3\to1$ gave $0.3478505426$ and $3\to0$ gave $0.5$.
+
+## Day 3 — What happens if we just add fresh noise?
+
+The tutor asked Juan to take the [deterministic jump](../notes/w19_ddim_sampling.md#day-2--a-deterministic-jump) with the actual forward noise $\epsilon$ and add $\sigma_t z$ without changing the other coefficients. On his first attempt, Juan treated the clean pixel as fixed, squared the noise coefficients and added their variance contributions. He applied the [Week 15 distinction between a noise coefficient and its variance](../notes/w15_forward_process_discrete.md#curves-and-images-at-an-intermediate-time) to two noise draws.
+
+![Juan’s handwritten calculation. Conditioning on the clean pixel removes the signal variance. The two independent draws contribute one minus alpha bar at s and sigma squared.](../notes/figures/w19_day3_conditional_variance_handwritten.png)
+
+$$
+\operatorname{Var}(X_s\mid X_0=x_0)
+= 0 + (1-\bar\alpha_s) + \sigma_t^2.
+$$
+
+The tutor confirmed Juan’s result. We draw $z$ independently of the pair $(X_0,\epsilon)$, so $\operatorname{Cov}(\epsilon,z\mid X_0=x_0)=0$. The original noise term already supplies the full target variance $1-\bar\alpha_s$. The fresh draw leaves the mean unchanged and adds exactly $\sigma_t^2$ to the variance.
+
+### Solving for the coefficient
+
+The tutor replaced the coefficient of $\epsilon$ with an unknown $c\ge 0$. Juan set the sum of the two noise variances equal to the target and solved for $c$ on his first try.
+
+![Juan sets c squared plus sigma squared equal to the target variance, then takes the nonnegative square root.](../notes/figures/w19_day3_noise_coefficient_handwritten.png)
+
+The tutor checked Juan’s result against [DDIM Equation 12](https://arxiv.org/html/2010.02502v4#S4.E12). With $s$ as the next retained time, his $c=\sqrt{1-\bar\alpha_s-\sigma_t^2}$ is exactly the coefficient on the noise prediction. [Why the coefficient changes](../notes/w19_ddim_sampling.md#day-3--why-the-noise-coefficient-changes)
+
+### Setting the draw to zero
+
+Asked to compare $z=0$ with $\sigma_t=0$, Juan used the coefficient he had just derived.
+
+> I don't think so, because even if we set z = 0, we are still subtracting sigma_t^2 in the second term, so the coefficient multiplying the predicted noise would be smaller than the one we had yesterday, right?
+
+The tutor confirmed the comparison and linked it to [Week 16’s reverse step](../notes/w16_hf_ddpm_training.md#tracing-one-reverse-step). Setting $z=0$ returns the conditional mean of the chosen stochastic update. [Setting the noise scale to zero](../notes/w19_ddim_sampling.md#the-draw-and-the-noise-scale) also changes the coefficient on the prediction.
+
+### Recovering the noise scale for the jump from 2 to 1
+
+Given [DDIM Equation 16](https://arxiv.org/html/2010.02502v4#S5.E16) in the curriculum’s notation, Juan used $\bar\alpha_2=0.64$ and $\bar\alpha_1=0.8$. On his first attempt he obtained $\sigma_{2\to1}(0)=0$ and simplified $\sigma_{2\to1}(1)$ to $\sqrt{1/9}=1/3$.
+
+![Juan evaluates the noise scale at eta zero and one. For eta one, he combines the square roots to get the square root of 0.04 divided by 0.36, giving one third.](../notes/figures/w19_day3_noise_scale_handwritten.png)
+
+The tutor checked the result against [Week 16’s scalar example](../notes/w16_hf_ddpm_training.md#tracing-one-reverse-step). The standard deviation supplied there was $1/3$. Squaring Juan’s result gives the [DDPM posterior variance](../notes/w19_ddim_sampling.md#choosing-the-noise-scale) $\tilde\beta_2=1/9$.
+
+### Checking the two samples
+
+Using the three-term update and his two noise scales, Juan calculated $\hat x_0=0.9$ once and reused it. He reported both samples to five decimal places.
+
+> I got x_1 = 0.93915 for eta = 0 and x_1 = 0.69443 for eta = 1
+
+![Juan’s handwritten comparison of the two updates from time 2 to time 1. Both use the same clean estimate, with a fresh noise contribution of minus 0.2 in the second update.](../notes/figures/w19_day3_ddim_ddpm_step_handwritten.png)
+
+The tutor verified both results with full precision. For $\eta=1$, the first two terms give the Week 16 DDPM mean $0.89442719$. The draw contributes $(1/3)(-0.6)=-0.2$, so the same adjacent step reproduces the [Week 16 sample](../notes/w16_hf_ddpm_training.md#tracing-one-reverse-step). [Comparison with the deterministic step](../notes/w19_ddim_sampling.md#one-pixel-three-outcomes)
+
+### Prediction before comparing 1,000 and 50 calls
+
+On December 17, before seeing either grid, Juan applied his [reasoning about repeated clean estimates](#why-make-50-calls-if-we-can-jump-straight-to-zero) to the planned comparison.
+
+> I think with 50 steps we might get less recognizable digits because we have fewer chances to improve our estimate of x_0. I would reconsider if the digits look just as good or even better with 50 steps.
+
+The [Day 5 comparison](../notes/w19_study_plan.md#day-5--mon-dec-21--75-min--separate-the-two-changes) holds the EMA weights, the 16 starting noise images and $\eta=0$ fixed. Run B uses 1,000 calls and Run C uses 50. The tutor suggested checking legibility across all 16 pairs. A clear 3 becoming a clear 8 changes the digit’s identity while leaving it recognizable. A clear 3 becoming an ambiguous mark would support Juan’s prediction for that pair.
+
+### A small error in the noise prediction
+
+Keeping $x_3=0.0732557172$ fixed, Juan used the [Day 2 clean estimate](../notes/w19_ddim_sampling.md#day-2--a-deterministic-jump) with the supplied prediction $\hat\epsilon=-0.35$ in place of the original draw $\epsilon=-0.4$. On his first calculation he found $\hat x_0\approx0.4503984127$ and identified an underestimate of $0.04960158728$.
+
+The tutor verified the sign and magnitude. The prediction increased by $0.05$, and the clean estimate decreased because the prediction enters the numerator with a minus sign. The signed error is $\hat x_0-x_0\approx-0.04960158728$.
+
+### Comparing the two jump errors
+
+With the two original values supplied, Juan used the same $\hat x_0$ and $\hat\epsilon$ for both destinations. He compared each new estimate with its own original value.
+
+> I got an absolute error of 0,01563 for the jump from 3 to 2 and 0,03124 for the jump from 3 to 1, so the larger jump has almost twice the error, right?
+
+![Juan’s spreadsheet compares two jumps from time 3. Both estimates fall below their original values, with a larger difference at time 1.](../notes/figures/w19_day3_jump_errors_spreadsheet.png)
+
+The tutor reproduced both rows. The ratio of absolute errors is approximately $1.99892$ for this schedule. Both errors are smaller than the $0.05$ change in the noise prediction. This comparison measures the effect of one prediction error at fixed $x_3$. The [prediction about digit legibility](#prediction-before-comparing-1000-and-50-calls) still needs the two full sampling runs.
+
+### Deriving the error multiplier
+
+The tutor suggested substituting $\hat\epsilon=\epsilon+\delta$ in both terms of the deterministic jump, subtracting the original output and collecting $\delta$. Juan derived the [signed error multiplier](../notes/w19_ddim_sampling.md#how-far-does-one-prediction-error-move-the-sample) on his first attempt.
+
+![Juan expands both deterministic updates, cancels the common terms and factors the change in the noise prediction out of the final difference.](../notes/figures/w19_day3_error_multiplier_handwritten.png)
+
+The tutor checked the subtraction order. The two intermediate calculations on the page use $x_s-\hat x_s$. Juan’s final line correctly reverses both signs for $\hat x_s-x_s$. With $\delta=0.05$, the signed errors are $-0.01563083$ for $3\to2$ and $-0.03124481$ for $3\to1$. Both signs agree with the lower estimates in the spreadsheet.

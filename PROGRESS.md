@@ -3,7 +3,7 @@
 ## Current Status
 
 - **Phase:** 3 — Diffusion in Depth.
-- 🔄 **Week 19 started on 2026-12-15.** Juan derived the [deterministic DDIM jump](proofs/w19_ddim_worked_example.md#the-general-jump). Day 3 explores how to add randomness and recover the adjacent DDPM update. [Week 19 study plan](notes/w19_study_plan.md)
+- 🔄 **Week 19 started on 2026-12-15.** Juan recovered the adjacent DDPM sample and made a [prediction for 50 calls](proofs/w19_ddim_worked_example.md#prediction-before-comparing-1000-and-50-calls). Next comes the DDIM step and sampling loop. [Week 19 study plan](notes/w19_study_plan.md)
 - **Week 18 closed on 2026-12-15.** Both checkpoint reloads passed. Juan approved the [concept note](notes/w18_ema_weights.md) and [30-epoch run record](mini_projects/nano_diffusion/experiments/ddpm_ema_mnist/README.md) on December 14 and finished the [DDPM discussion](proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm) on December 15. [Week 18 study plan](notes/w18_study_plan.md)
 - **Started:** 2025-01-14
 - **Phase 1 Completed:** 2026-07-24
@@ -276,6 +276,7 @@ study conversation and handwritten derivation.
 | --- | --- | --- |
 | Day 1 — Skipping steps | ✅ | Juan spotted the timestep mismatch, explained why training at time 3 needs no intermediate sample, and used the shuffled columns to distinguish marginals from the joint distribution. [Worked example](proofs/w19_ddim_worked_example.md) · [Concept note for review](notes/w19_ddim_sampling.md) |
 | Day 2 — Deterministic jump | ✅ | On December 16, Juan derived the jump from time 3 to time 1, checked the time-zero endpoint, and generalized the rule. He explained why later calls can improve the clean estimate. [Handwritten derivations](proofs/w19_ddim_worked_example.md#day-2--building-a-pair-with-the-same-noise-draw) · [Concept note for review](notes/w19_ddim_sampling.md#day-2--a-deterministic-jump) |
+| Day 3 — Put randomness back in | ✅ | On December 17, Juan derived the noise coefficient, distinguished zero draw from zero scale, and recovered the [Week 16 DDPM sample](proofs/w19_ddim_worked_example.md#checking-the-two-samples). He recorded a [prediction about legibility](proofs/w19_ddim_worked_example.md#prediction-before-comparing-1000-and-50-calls) and derived the [error multiplier](proofs/w19_ddim_worked_example.md#deriving-the-error-multiplier) for a deterministic jump. [Concept note for review](notes/w19_ddim_sampling.md#day-3--why-the-noise-coefficient-changes) |
 
 ---
 

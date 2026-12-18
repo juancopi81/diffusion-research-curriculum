@@ -72,7 +72,7 @@ Count actual denoiser evaluations (NFE) per batch. Run C should take **50 calls*
 
 With notes closed, explain a single $1000\to980$ jump. Then revisit row 3, column 2 and row 1, column 3. Look for a joined stroke, a gap, or a nearly blank tile. A matching position identifies the same starting noise. The final digit can change. Scan all 16 positions before drawing a conclusion.
 
-Compare A with B, then B with C. Which difference, if any, can you attribute to using fewer steps? Return to your [Week 18 question](../proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm). These grids can show a failure at this seed. They cannot tell us on their own whether a Gaussian approximation caused it. An inconclusive visual result is worth recording.
+Compare A with B, then B with C. Revisit your [Day 3 prediction about legibility](../proofs/w19_ddim_worked_example.md#prediction-before-comparing-1000-and-50-calls). Which difference, if any, can you attribute to using fewer steps? Return to your [Week 18 question](../proofs/w18_ema_worked_example.md#why-step-size-matters-in-ddpm). These grids can show a failure at this seed. They cannot tell us on their own whether a Gaussian approximation caused it. An inconclusive visual result is worth recording.
 
 If a surprising visual difference survives your own check, an agent can repeat just that comparison with a second seed. Bring it to the regular review only if you can verify it and it changes your interpretation or next experiment. [Phase 3 study guidance](../CURRICULUM.md#phase-3--diffusion-in-depth-ddpmddimcfg-weeks-1728)
 
